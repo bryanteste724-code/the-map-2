@@ -121,19 +121,12 @@ class MapImageLayer : public CCLayerColor {
         CCPoint position,
         bool tower = false
     ) {
-        const char* filename = tower
-            ? "Tower.png"
-            : "level.png";
-
         auto sprite = CCSprite::create(
             tower ? "Tower.png"_spr : "level.png"_spr
         );
 
         if (!sprite) {
-            log::error(
-                "THE MAP: Could not load {}",
-                filename
-            );
+            log::error("THE MAP: Failed to load level sprite {}", number);
             return;
         }
 
@@ -144,27 +137,17 @@ class MapImageLayer : public CCLayerColor {
         );
 
         if (!button) {
-            log::error(
-                "THE MAP: Could not create button {}",
-                number
-            );
+            log::error("THE MAP: Failed to create level button {}", number);
             return;
         }
 
         button->setTag(number);
         button->setPosition(position);
 
-        // Compensate for the map's zoom.
-        // This keeps the buttons at a readable size.
-        button->setScaleX(1.f / m_image->getScaleX());
-        button->setScaleY(1.f / m_image->getScaleY());
-
+        // Buttons inherit the map zoom naturally.
         m_levelMenu->addChild(button);
 
-        log::info(
-            "THE MAP: Added level {}",
-            number
-        );
+        log::info("THE MAP: Added level {}", number);
     }
 
 public:
@@ -209,9 +192,7 @@ public:
 
         // GOLD LOGO
 
-        m_gold = CCSprite::create(
-            "gold - the map.png"_spr
-        );
+        m_gold = CCSprite::create("gold - the map.png"_spr);
 
         if (m_gold) {
             m_gold->setScale(0.5f);
@@ -228,12 +209,9 @@ public:
 
         m_levelMenu = CCMenu::create();
         m_levelMenu->setPosition(CCPointZero);
-
         m_image->addChild(m_levelMenu, 100);
 
-        // ==================================
         // ICE REGION - LEVELS 1 TO 6
-        // ==================================
 
         addLevel(1, {-235, -65});
         addLevel(2, {-190, -35});
@@ -319,12 +297,11 @@ public:
         if (!parent)
             return;
 
-        auto transition =
-            BlackTransitionLayer::create(
-                parent,
-                false,
-                this
-            );
+        auto transition = BlackTransitionLayer::create(
+            parent,
+            false,
+            this
+        );
 
         if (transition) {
             parent->addChild(transition, 20000);
@@ -339,11 +316,7 @@ public:
     void registerWithTouchDispatcher() override {
         CCDirector::sharedDirector()
             ->getTouchDispatcher()
-            ->addTargetedDelegate(
-                this,
-                -500,
-                true
-            );
+            ->addTargetedDelegate(this, -500, true);
     }
 
     // ======================================
@@ -355,38 +328,25 @@ public:
         CCEvent*
     ) override {
         auto world = touch->getLocation();
-
-        // Do not drag when touching close button.
-
-        auto closePos = convertToNodeSpace(world);
+        auto pos = convertToNodeSpace(world);
 
         if (
             m_closeButton &&
-            m_closeButton->boundingBox().containsPoint(closePos)
+            m_closeButton->boundingBox().containsPoint(pos)
         ) {
             return false;
         }
 
-        // Do not drag when touching a level button.
+        // Let the level menu handle its own touches.
+        auto menuRect = m_levelMenu->boundingBox();
 
-        auto menuPos =
-            m_levelMenu->convertToNodeSpace(world);
-
-        for (
-            auto child :
-            CCArrayExt<CCNode*>(m_levelMenu->getChildren())
-        ) {
-            if (child->boundingBox().containsPoint(menuPos)) {
-                return false;
-            }
+        if (menuRect.containsPoint(
+            m_image->convertToNodeSpace(world)
+        )) {
+            return false;
         }
 
-        // Start map dragging.
-
-        auto pos = convertToNodeSpace(world);
-
-        m_dragging =
-            m_image->boundingBox().containsPoint(pos);
+        m_dragging = m_image->boundingBox().containsPoint(pos);
 
         if (m_dragging)
             m_last = pos;
@@ -398,21 +358,11 @@ public:
     // TOUCH ENDED
     // ======================================
 
-    void ccTouchEnded(
-        CCTouch*,
-        CCEvent*
-    ) override {
+    void ccTouchEnded(CCTouch*, CCEvent*) override {
         m_dragging = false;
     }
 
-    // ======================================
-    // TOUCH CANCELLED
-    // ======================================
-
-    void ccTouchCancelled(
-        CCTouch*,
-        CCEvent*
-    ) override {
+    void ccTouchCancelled(CCTouch*, CCEvent*) override {
         m_dragging = false;
     }
 
@@ -427,50 +377,27 @@ public:
         if (!m_dragging)
             return;
 
-        auto pos =
-            convertToNodeSpace(touch->getLocation());
-
+        auto pos = convertToNodeSpace(touch->getLocation());
         auto delta = pos - m_last;
-
-        auto newPos =
-            m_image->getPosition() + delta;
+        auto newPos = m_image->getPosition() + delta;
 
         auto size = m_image->getContentSize();
         auto anchor = m_image->getAnchorPoint();
+        auto win = CCDirector::sharedDirector()->getWinSize();
 
-        auto win =
-            CCDirector::sharedDirector()->getWinSize();
+        float width = size.width * m_image->getScaleX();
+        float height = size.height * m_image->getScaleY();
 
-        float width =
-            size.width * m_image->getScaleX();
+        float minX = win.width - width * (1.f - anchor.x);
+        float maxX = width * anchor.x;
 
-        float height =
-            size.height * m_image->getScaleY();
+        float minY = win.height - height * (1.f - anchor.y);
+        float maxY = height * anchor.y;
 
-        float minX =
-            win.width - width * (1.f - anchor.x);
-
-        float maxX =
-            width * anchor.x;
-
-        float minY =
-            win.height - height * (1.f - anchor.y);
-
-        float maxY =
-            height * anchor.y;
-
-        newPos.x = fmaxf(
-            minX,
-            fminf(maxX, newPos.x)
-        );
-
-        newPos.y = fmaxf(
-            minY,
-            fminf(maxY, newPos.y)
-        );
+        newPos.x = fmaxf(minX, fminf(maxX, newPos.x));
+        newPos.y = fmaxf(minY, fminf(maxY, newPos.y));
 
         m_image->setPosition(newPos);
-
         m_last = pos;
     }
 
@@ -536,23 +463,15 @@ void BlackTransitionLayer::start() {
     runAction(
         CCSequence::create(
             CCFadeTo::create(0.15f, 255),
-
             CCCallFunc::create(
                 this,
-                callfunc_selector(
-                    BlackTransitionLayer::onBlack
-                )
+                callfunc_selector(BlackTransitionLayer::onBlack)
             ),
-
             CCFadeTo::create(0.15f, 0),
-
             CCCallFunc::create(
                 this,
-                callfunc_selector(
-                    BlackTransitionLayer::onFinish
-                )
+                callfunc_selector(BlackTransitionLayer::onFinish)
             ),
-
             nullptr
         )
     );
@@ -580,54 +499,45 @@ void BlackTransitionLayer::onFinish() {
 // CREATOR LAYER
 // ==========================================
 
-class $modify(TMCreatorLayer, CreatorLayer) {
-    bool init() override {
-        if (!CreatorLayer::init())
-            return false;
+class $modify(TMcreatorLayer, CreatorLayer) {
+    void onEnter() {
+        CreatorLayer::onEnter();
 
-        auto menu = static_cast<CCMenu*>(
-            getChildByID("creator-buttons-menu")
-        );
+        auto oldButton = this->getChildByID("map-button");
+
+        if (oldButton)
+            oldButton->setVisible(false);
+
+        auto menu = this->getChildByID("bottom-menu");
 
         if (!menu)
-            return true;
+            return;
 
-        auto mapBtn = static_cast<CCMenuItemSpriteExtra*>(
-            menu->getChildByID("map-button")
+        auto sprite = CCSprite::createWithSpriteFrameName(
+            "GJ_mapBtn_001.png"
         );
-
-        if (!mapBtn)
-            return true;
-
-        mapBtn->setVisible(false);
-
-        auto sprite =
-            CCSprite::createWithSpriteFrameName(
-                "GJ_mapBtn_001.png"
-            );
 
         if (!sprite)
-            return true;
+            return;
 
-        sprite->setScale(0.80f);
-
-        auto newButton = CCMenuItemSpriteExtra::create(
+        auto button = CCMenuItemSpriteExtra::create(
             sprite,
             this,
-            menu_selector(TMCreatorLayer::onAdventureMap)
+            menu_selector(TMcreatorLayer::onTheMap)
         );
 
-        newButton->setID("the-map-button");
-        newButton->setPosition(mapBtn->getPosition());
+        button->setID("the-map-button");
+        button->setScale(0.80f);
 
-        menu->addChild(newButton);
-
-        return true;
+        menu->addChild(button);
+        menu->updateLayout();
     }
 
-    void onAdventureMap(CCObject*) {
-        auto transition =
-            BlackTransitionLayer::create(this, true);
+    void onTheMap(CCObject*) {
+        auto transition = BlackTransitionLayer::create(
+            this,
+            true
+        );
 
         if (transition) {
             addChild(transition, 20000);
@@ -637,13 +547,15 @@ class $modify(TMCreatorLayer, CreatorLayer) {
 };
 
 // ==========================================
-// LEVEL COMPLETION SAVE
+// SAVE COMPLETED LEVELS
 // ==========================================
 
 class $modify(TMPlayLayer, PlayLayer) {
     void levelComplete() {
-        if (m_level) {
-            int id = m_level->m_levelID;
+        auto level = m_level;
+
+        if (level) {
+            int id = level->m_levelID;
 
             for (int i = 0; i < 7; i++) {
                 if (id == LEVEL_IDS[i]) {
