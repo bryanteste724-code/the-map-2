@@ -500,55 +500,13 @@ void BlackTransitionLayer::onFinish() {
 // ==========================================
 
 class $modify(TMcreatorLayer, CreatorLayer) {
-    void onEnter() {
-        CreatorLayer::onEnter();
-
-        auto oldButton = this->getChildByID("map-button");
-
-        if (oldButton)
-            oldButton->setVisible(false);
-
-        auto menu = this->getChildByID("bottom-menu");
-
-        if (!menu)
-            return;
-
-        auto sprite = CCSprite::createWithSpriteFrameName(
-            "GJ_mapBtn_001.png"
-        );
-
-        if (!sprite)
-            return;
-
-        auto button = CCMenuItemSpriteExtra::create(
-            sprite,
-            this,
-            menu_selector(TMcreatorLayer::onTheMap)
-        );
-
-        button->setID("the-map-button");
-        button->setScale(0.80f);
-
-        menu->addChild(button);
-        menu->updateLayout();
-    }
-
-    void onTheMap(CCObject*) {
-        auto transition = BlackTransitionLayer::create(
-            this,
-            true
-        );
-
-        if (transition) {
-            addChild(transition, 20000);
-            transition->start();
+    void onAdventureMap(CCObject* sender) {
+        auto map = MapImageLayer::create();
+        if (map) {
+            this->addChild(map, 10000);
         }
     }
 };
-
-// ==========================================
-// SAVE COMPLETED LEVELS
-// ==========================================
 
 class $modify(TMPlayLayer, PlayLayer) {
     void levelComplete() {
