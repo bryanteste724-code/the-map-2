@@ -1,19 +1,21 @@
 {
-    "geode": "6.0.0",
-    "gd": {
-        "android": "2.2091"
-    },
-    "id": "bryan.the-map",
-    "name": "THE MAP",
-    "version": "1.0.1",
-    "developer": "bryan",
-    "description": "The map.",
-    "resources": {
-        "sprites": [
-            "resources/map.png"
-        ],
-        "files": [
-            "resources/map_01.mp3"
-        ]
-    }
+  "geode": "6.0.0",
+  "gd": {
+    "android": "2.2091"
+  },
+  "id": "bryan.the-map",
+  "name": "THE MAP",
+  "version": "1.0.1",
+  "developer": "bryan",
+  "description": "The map.",
+  "resources": {
+    "sprites": [
+      "resources/map.png",
+      "resources/level.png",
+      "resources/Tower.png"
+    ],
+    "files": [
+      "resources/map_01.mp3"
+    ]
+  }
 }
