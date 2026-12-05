@@ -62,7 +62,7 @@ class MapImageLayer : public CCLayerColor {
             if (!coin)
                 continue;
 
-            coin->setScale(0.22f);
+            coin->setScale(0.06f);
             coin->setPosition(positions[i]);
 
             m_image->addChild(coin, 20);
@@ -84,8 +84,27 @@ class MapImageLayer : public CCLayerColor {
 
         Mod::get()->setSavedValue<bool>(key, true);
 
-        // Incrementa a estatística oficial de Secret Coins.
-        GameStatsManager::sharedState()->incrementStat("8", 1);
+        // Só concede 1 Secret Coin quando as quatro forem coletadas.
+        bool allCollected = true;
+
+        for (int i = 0; i < 4; i++) {
+            if (!m_coinCollected[i]) {
+                allCollected = false;
+                break;
+            }
+        }
+
+        if (allCollected &&
+            !Mod::get()->getSavedValue<bool>(
+                "the_map_hidden_coins_rewarded", false
+            )) {
+            Mod::get()->setSavedValue<bool>(
+                "the_map_hidden_coins_rewarded", true
+            );
+
+            GameStatsManager::sharedState()->incrementStat("8", 1);
+            log::info("THE MAP: All 4 hidden coins collected! Reward: 1 Secret Coin.");
+        }
 
         if (m_coins[index]) {
             m_coins[index]->removeFromParentAndCleanup(true);
