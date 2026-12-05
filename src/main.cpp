@@ -425,16 +425,7 @@ class $modify(TMCreatorLayer, CreatorLayer) {
 
         sprite->setScale(0.80f);
 
-        auto newButton = CCMenuItemSpriteExtra::create(
-            sprite,
-            this,
-            menu_selector(TMCreatorLayer::onAdventureMap)
-        );
 
-        newButton->setID("the-map-button");
-        newButton->setPosition(mapBtn->getPosition());
-
-        menu->addChild(newButton);
 
         return true;
     }
