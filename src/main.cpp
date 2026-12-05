@@ -1,6 +1,7 @@
 #include <Geode/Geode.hpp>
 #include <Geode/modify/CreatorLayer.hpp>
 #include <cmath>
+#include <string>
 
 using namespace geode::prelude;
 
@@ -84,7 +85,6 @@ class MapImageLayer : public CCLayerColor {
 
         Mod::get()->setSavedValue<bool>(key, true);
 
-        // Só concede 1 Secret Coin quando as quatro forem coletadas.
         bool allCollected = true;
 
         for (int i = 0; i < 4; i++) {
@@ -98,12 +98,16 @@ class MapImageLayer : public CCLayerColor {
             !Mod::get()->getSavedValue<bool>(
                 "the_map_hidden_coins_rewarded", false
             )) {
+
             Mod::get()->setSavedValue<bool>(
                 "the_map_hidden_coins_rewarded", true
             );
 
             GameStatsManager::sharedState()->incrementStat("8", 1);
-            log::info("THE MAP: All 4 hidden coins collected! Reward: 1 Secret Coin.");
+
+            log::info(
+                "THE MAP: All 4 hidden coins collected! Reward: 1 Secret Coin."
+            );
         }
 
         if (m_coins[index]) {
@@ -111,9 +115,7 @@ class MapImageLayer : public CCLayerColor {
             m_coins[index] = nullptr;
         }
 
-        FMODAudioEngine::sharedEngine()->playEffect(
-            "coin.ogg"_spr
-        );
+        FMODAudioEngine::sharedEngine()->playEffect("coin.ogg"_spr);
 
         log::info("THE MAP: Hidden coin {} collected!", index + 1);
     }
@@ -322,6 +324,7 @@ bool BlackTransitionLayer::init(
     m_closeMap = closeMap;
 
     setOpacity(0);
+
     return true;
 }
 
@@ -395,16 +398,26 @@ class $modify(TMCreatorLayer, CreatorLayer) {
             return true;
 
         mapBtn->setVisible(true);
+
         mapBtn->setTarget(
             this,
             menu_selector(TMCreatorLayer::onAdventureMap)
         );
 
-        return true;
+        auto overlay =
+            CCSprite::create("GJ_mapBtn_001.png"_spr);
 
-        sprite->setScale(0.80f);
+        if (overlay) {
+            overlay->setScale(0.80f);
+            overlay->setPosition({
+                mapBtn->getContentSize().width / 2,
+                mapBtn->getContentSize().height / 2
+            });
+            overlay->setColor(ccc3(255, 255, 255));
+            overlay->setOpacity(255);
 
-
+            mapBtn->addChild(overlay, 10);
+        }
 
         return true;
     }
