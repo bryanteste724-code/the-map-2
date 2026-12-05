@@ -15,7 +15,6 @@ class BlackTransitionLayer : public CCLayerColor {
 
 public:
     bool init(CCNode* parent, bool openMap, MapImageLayer* closeMap);
-
     static BlackTransitionLayer* create(
         CCNode* parent,
         bool openMap,
@@ -116,9 +115,7 @@ class MapImageLayer : public CCLayerColor {
             m_coins[index] = nullptr;
         }
 
-        FMODAudioEngine::sharedEngine()->playEffect(
-            "coin.ogg"_spr
-        );
+        FMODAudioEngine::sharedEngine()->playEffect("coin.ogg"_spr);
 
         log::info("THE MAP: Hidden coin {} collected!", index + 1);
     }
@@ -282,6 +279,7 @@ public:
         auto pos = convertToNodeSpace(touch->getLocation());
         auto delta = pos - m_last;
         auto newPos = m_image->getPosition() + delta;
+
         auto size = m_image->getContentSize();
         auto anchor = m_image->getAnchorPoint();
         auto win = CCDirector::sharedDirector()->getWinSize();
@@ -326,6 +324,7 @@ bool BlackTransitionLayer::init(
     m_closeMap = closeMap;
 
     setOpacity(0);
+
     return true;
 }
 
@@ -398,41 +397,26 @@ class $modify(TMCreatorLayer, CreatorLayer) {
         if (!mapBtn)
             return true;
 
-        // Mantém o botão original como área de clique.
-        mapBtn->setVisible(true);
+        // Esconde o botão original, mantendo sua posição como referência.
+        mapBtn->setVisible(false);
 
-        // Esconde as imagens originais do botão.
-        if (auto normal = mapBtn->getNormalImage())
-            normal->setVisible(false);
+        // Cria um botão independente usando nosso PNG.
+        auto sprite = CCSprite::create("GJ_mapBtn_001.png"_spr);
 
-        if (auto selected = mapBtn->getSelectedImage())
-            selected->setVisible(false);
+        if (sprite) {
+            sprite->setScale(0.80f);
 
-        if (auto disabled = mapBtn->getDisabledImage())
-            disabled->setVisible(false);
+            auto newBtn = CCMenuItemSpriteExtra::create(
+                sprite,
+                nullptr,
+                this,
+                menu_selector(TMCreatorLayer::onAdventureMap)
+            );
 
-        // Mantém a ação de abrir o THE MAP.
-        mapBtn->setTarget(
-            this,
-            menu_selector(TMCreatorLayer::onAdventureMap)
-        );
+            newBtn->setID("the-map-button");
+            newBtn->setPosition(mapBtn->getPosition());
 
-        // O PNG será a única aparência visível.
-        auto overlay =
-            CCSprite::create("GJ_mapBtn_001.png"_spr);
-
-        if (overlay) {
-            overlay->setScale(0.80f);
-
-            overlay->setPosition({
-                mapBtn->getContentSize().width / 2,
-                mapBtn->getContentSize().height / 2
-            });
-
-            overlay->setOpacity(255);
-            overlay->setVisible(true);
-
-            mapBtn->addChild(overlay, 10);
+            menu->addChild(newBtn);
         }
 
         return true;
