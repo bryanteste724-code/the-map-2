@@ -1,4 +1,3 @@
-
 #include <Geode/Geode.hpp>
 #include <Geode/modify/CreatorLayer.hpp>
 #include <cmath>
@@ -15,6 +14,7 @@ class BlackTransitionLayer : public CCLayerColor {
 
 public:
     bool init(CCNode* parent, bool openMap, MapImageLayer* closeMap);
+
     static BlackTransitionLayer* create(
         CCNode* parent,
         bool openMap,
@@ -33,7 +33,6 @@ class MapImageLayer : public CCLayerColor {
 
     CCSprite* m_coins[4] = {};
     bool m_coinCollected[4] = {};
-
     CCPoint m_last;
     bool m_dragging = false;
     int m_touchedCoin = -1;
@@ -65,7 +64,6 @@ class MapImageLayer : public CCLayerColor {
 
             coin->setScale(0.06f);
             coin->setPosition(positions[i]);
-
             m_image->addChild(coin, 20);
             m_coins[i] = coin;
         }
@@ -140,7 +138,6 @@ public:
         });
 
         constexpr float zoom = 2.45f;
-
         m_image->setScaleX((win.width / size.width) * zoom);
         m_image->setScaleY((win.height / size.height) * zoom);
 
@@ -279,7 +276,6 @@ public:
         auto pos = convertToNodeSpace(touch->getLocation());
         auto delta = pos - m_last;
         auto newPos = m_image->getPosition() + delta;
-
         auto size = m_image->getContentSize();
         auto anchor = m_image->getAnchorPoint();
         auto win = CCDirector::sharedDirector()->getWinSize();
@@ -397,14 +393,16 @@ class $modify(TMCreatorLayer, CreatorLayer) {
         if (!mapBtn)
             return true;
 
-        // Esconde o botão original, mantendo sua posição como referência.
         mapBtn->setVisible(false);
 
-        // Cria um botão independente usando nosso PNG.
         auto sprite = CCSprite::create("GJ_mapBtn_001.png"_spr);
 
         if (sprite) {
             sprite->setScale(0.80f);
+            sprite->setColor(ccc3(255, 255, 255));
+            sprite->setOpacity(255);
+            sprite->setCascadeColorEnabled(false);
+            sprite->setCascadeOpacityEnabled(false);
 
             auto newBtn = CCMenuItemSpriteExtra::create(
                 sprite,
@@ -415,7 +413,8 @@ class $modify(TMCreatorLayer, CreatorLayer) {
 
             newBtn->setID("the-map-button");
             newBtn->setPosition(mapBtn->getPosition());
-
+            newBtn->setEnabled(true);
+            newBtn->setColor(ccc3(255, 255, 255));
             menu->addChild(newBtn);
         }
 
