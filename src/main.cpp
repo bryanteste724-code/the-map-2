@@ -13,11 +13,13 @@ class BlackTransitionLayer : public CCLayerColor {
 
 public:
     bool init(CCNode* parent, bool openMap, MapImageLayer* closeMap);
+
     static BlackTransitionLayer* create(
         CCNode* parent,
         bool openMap,
         MapImageLayer* closeMap = nullptr
     );
+
     void start();
     void onBlack();
     void onFinish();
@@ -27,8 +29,75 @@ class MapImageLayer : public CCLayerColor {
     CCSprite* m_image = nullptr;
     CCSprite* m_gold = nullptr;
     CCMenuItemSpriteExtra* m_closeButton = nullptr;
+
+    CCSprite* m_coins[4] = {};
+    bool m_coinCollected[4] = {};
+
     CCPoint m_last;
     bool m_dragging = false;
+    int m_touchedCoin = -1;
+
+    void setupCoins() {
+        auto size = m_image->getContentSize();
+
+        CCPoint positions[4] = {
+            {size.width * 0.12f, size.height * 0.25f},
+            {size.width * 0.38f, size.height * 0.82f},
+            {size.width * 0.68f, size.height * 0.20f},
+            {size.width * 0.90f, size.height * 0.75f}
+        };
+
+        for (int i = 0; i < 4; i++) {
+            std::string key =
+                "the_map_hidden_coin_" + std::to_string(i + 1);
+
+            m_coinCollected[i] =
+                Mod::get()->getSavedValue<bool>(key, false);
+
+            if (m_coinCollected[i])
+                continue;
+
+            auto coin = CCSprite::create("coin.png"_spr);
+
+            if (!coin)
+                continue;
+
+            coin->setScale(0.22f);
+            coin->setPosition(positions[i]);
+
+            m_image->addChild(coin, 20);
+            m_coins[i] = coin;
+        }
+    }
+
+    void collectCoin(int index) {
+        if (index < 0 || index >= 4)
+            return;
+
+        if (m_coinCollected[index])
+            return;
+
+        m_coinCollected[index] = true;
+
+        std::string key =
+            "the_map_hidden_coin_" + std::to_string(index + 1);
+
+        Mod::get()->setSavedValue<bool>(key, true);
+
+        // Incrementa a estatística oficial de Secret Coins.
+        GameStatsManager::sharedState()->incrementStat("8", 1);
+
+        if (m_coins[index]) {
+            m_coins[index]->removeFromParentAndCleanup(true);
+            m_coins[index] = nullptr;
+        }
+
+        FMODAudioEngine::sharedEngine()->playEffect(
+            "coin.ogg"_spr
+        );
+
+        log::info("THE MAP: Hidden coin {} collected!", index + 1);
+    }
 
 public:
     bool init() override {
@@ -38,16 +107,25 @@ public:
         auto win = CCDirector::sharedDirector()->getWinSize();
 
         m_image = CCSprite::create("map.png"_spr);
+
         if (!m_image)
             return false;
 
         auto size = m_image->getContentSize();
-        m_image->setPosition({win.width * 1.225f, win.height * 0.615f});
+
+        m_image->setPosition({
+            win.width * 1.225f,
+            win.height * 0.615f
+        });
 
         constexpr float zoom = 2.45f;
+
         m_image->setScaleX((win.width / size.width) * zoom);
         m_image->setScaleY((win.height / size.height) * zoom);
+
         addChild(m_image);
+
+        setupCoins();
 
         m_gold = CCSprite::create("gold - the map.png"_spr);
 
@@ -57,6 +135,7 @@ public:
                 win.width / 2,
                 win.height - 20
             });
+
             addChild(m_gold, 50);
         }
 
@@ -126,6 +205,22 @@ public:
             m_closeButton->boundingBox().containsPoint(pos))
             return false;
 
+        m_touchedCoin = -1;
+
+        if (m_image->boundingBox().containsPoint(pos)) {
+            auto imagePos =
+                m_image->convertToNodeSpace(touch->getLocation());
+
+            for (int i = 0; i < 4; i++) {
+                if (m_coins[i] &&
+                    m_coins[i]->boundingBox().containsPoint(imagePos)) {
+                    m_touchedCoin = i;
+                    m_dragging = false;
+                    return true;
+                }
+            }
+        }
+
         m_dragging = m_image->boundingBox().containsPoint(pos);
 
         if (m_dragging)
@@ -134,11 +229,25 @@ public:
         return true;
     }
 
-    void ccTouchEnded(CCTouch*, CCEvent*) override {
+    void ccTouchEnded(CCTouch* touch, CCEvent*) override {
+        if (m_touchedCoin >= 0) {
+            auto imagePos =
+                m_image->convertToNodeSpace(touch->getLocation());
+
+            int index = m_touchedCoin;
+
+            if (m_coins[index] &&
+                m_coins[index]->boundingBox().containsPoint(imagePos)) {
+                collectCoin(index);
+            }
+        }
+
+        m_touchedCoin = -1;
         m_dragging = false;
     }
 
     void ccTouchCancelled(CCTouch*, CCEvent*) override {
+        m_touchedCoin = -1;
         m_dragging = false;
     }
 
@@ -194,7 +303,6 @@ bool BlackTransitionLayer::init(
     m_closeMap = closeMap;
 
     setOpacity(0);
-
     return true;
 }
 
@@ -292,8 +400,7 @@ class $modify(TMCreatorLayer, CreatorLayer) {
     }
 
     void onAdventureMap(CCObject*) {
-        auto transition =
-            BlackTransitionLayer::create(this, true);
+        auto transition = BlackTransitionLayer::create(this, true);
 
         if (transition) {
             addChild(transition, 20000);
