@@ -403,6 +403,27 @@ class $modify(TMCreatorLayer, CreatorLayer) {
             return true;
 
         sprite->setScale(0.80f);
+        sprite->setColor(ccc3(255, 255, 255));
+        sprite->setOpacity(255);
+        sprite->setCascadeColorEnabled(false);
+        sprite->setCascadeOpacityEnabled(false);
+
+        auto newButton = CCMenuItemSpriteExtra::create(
+            sprite,
+            this,
+            menu_selector(TMCreatorLayer::onAdventureMap)
+        );
+
+        newButton->setID("the-map-button");
+        newButton->setPosition(mapBtn->getPosition());
+        newButton->setColor(ccc3(255, 255, 255));
+        newButton->setOpacity(255);
+
+        menu->addChild(newButton);
+
+        return true;
+
+        sprite->setScale(0.80f);
 
         auto newButton = CCMenuItemSpriteExtra::create(
             sprite,
