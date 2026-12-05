@@ -1,3 +1,4 @@
+
 #include <Geode/Geode.hpp>
 #include <Geode/modify/CreatorLayer.hpp>
 #include <cmath>
@@ -115,7 +116,9 @@ class MapImageLayer : public CCLayerColor {
             m_coins[index] = nullptr;
         }
 
-        FMODAudioEngine::sharedEngine()->playEffect("coin.ogg"_spr);
+        FMODAudioEngine::sharedEngine()->playEffect(
+            "coin.ogg"_spr
+        );
 
         log::info("THE MAP: Hidden coin {} collected!", index + 1);
     }
@@ -279,7 +282,6 @@ public:
         auto pos = convertToNodeSpace(touch->getLocation());
         auto delta = pos - m_last;
         auto newPos = m_image->getPosition() + delta;
-
         auto size = m_image->getContentSize();
         auto anchor = m_image->getAnchorPoint();
         auto win = CCDirector::sharedDirector()->getWinSize();
@@ -324,7 +326,6 @@ bool BlackTransitionLayer::init(
     m_closeMap = closeMap;
 
     setOpacity(0);
-
     return true;
 }
 
@@ -397,24 +398,39 @@ class $modify(TMCreatorLayer, CreatorLayer) {
         if (!mapBtn)
             return true;
 
+        // Mantém o botão original como área de clique.
         mapBtn->setVisible(true);
 
+        // Esconde as imagens originais do botão.
+        if (auto normal = mapBtn->getNormalImage())
+            normal->setVisible(false);
+
+        if (auto selected = mapBtn->getSelectedImage())
+            selected->setVisible(false);
+
+        if (auto disabled = mapBtn->getDisabledImage())
+            disabled->setVisible(false);
+
+        // Mantém a ação de abrir o THE MAP.
         mapBtn->setTarget(
             this,
             menu_selector(TMCreatorLayer::onAdventureMap)
         );
 
+        // O PNG será a única aparência visível.
         auto overlay =
             CCSprite::create("GJ_mapBtn_001.png"_spr);
 
         if (overlay) {
             overlay->setScale(0.80f);
+
             overlay->setPosition({
                 mapBtn->getContentSize().width / 2,
                 mapBtn->getContentSize().height / 2
             });
-            overlay->setColor(ccc3(255, 255, 255));
+
             overlay->setOpacity(255);
+            overlay->setVisible(true);
 
             mapBtn->addChild(overlay, 10);
         }
