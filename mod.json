@@ -14,7 +14,11 @@
       "resources/level.png",
       "resources/tower.png",
       "resources/gold - the map.png",
-      "resources/GJ_mapBtn_001.png"
+      "resources/GJ_mapBtn_001.png",
+      "resources/coin.png"
+    ],
+    "files": [
+      "resources/coin.ogg"
     ]
   }
 }
