@@ -397,7 +397,7 @@ class $modify(TMCreatorLayer, CreatorLayer) {
         mapBtn->setVisible(false);
 
         auto sprite =
-            CCSprite::createWithSpriteFrameName("GJ_mapBtn_001.png");
+            CCSprite::create("GJ_mapBtn_001.png"_spr);
 
         if (!sprite)
             return true;
