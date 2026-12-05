@@ -15,7 +15,15 @@
       "resources/tower.png",
       "resources/gold - the map.png",
       "resources/GJ_mapBtn_001.png",
-      "resources/coin.png"
+      "resources/coin.png",
+      "resources/Arrow.png",
+      "resources/shop_thing.png",
+      "resources/cube_479.png",
+      "resources/cube_430.png",
+      "resources/cube_417.png",
+      "resources/ship_152.png",
+      "resources/ship_153.png",
+      "resources/ball_97.png"
     ],
     "files": [
       "resources/coin.ogg"
