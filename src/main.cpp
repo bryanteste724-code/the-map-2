@@ -394,32 +394,11 @@ class $modify(TMCreatorLayer, CreatorLayer) {
         if (!mapBtn)
             return true;
 
-        mapBtn->setVisible(false);
-
-        auto sprite =
-            CCSprite::create("GJ_mapBtn_001.png"_spr);
-
-        if (!sprite)
-            return true;
-
-        sprite->setScale(0.80f);
-        sprite->setColor(ccc3(255, 255, 255));
-        sprite->setOpacity(255);
-        sprite->setCascadeColorEnabled(false);
-        sprite->setCascadeOpacityEnabled(false);
-
-        auto newButton = CCMenuItemSpriteExtra::create(
-            sprite,
+        mapBtn->setVisible(true);
+        mapBtn->setTarget(
             this,
             menu_selector(TMCreatorLayer::onAdventureMap)
         );
-
-        newButton->setID("the-map-button");
-        newButton->setPosition(mapBtn->getPosition());
-        newButton->setColor(ccc3(255, 255, 255));
-        newButton->setOpacity(255);
-
-        menu->addChild(newButton);
 
         return true;
 
